@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geolip-aleph-classification"
+version = "0.10.0"
+description = "The aleph classification bed: addressed convolution, antipode reads, and the co-training dial — geometry as the network's nonlinearity, with the honesty diagnostics built in."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "AbstractPhil" }]
+
+# amoe-lora is the CORE LIBRARY this bed rides on (the address, the adapter, the
+# laws, the checkpoint format). It is pinned to @main — the settled-core branch —
+# so the experiment can never silently depend on unreleased library churn.
+dependencies = [
+    "torch>=2.1",
+    "amoe-lora @ git+https://github.com/AbstractEyes/amoe-lora@main",
+]
+
+[project.optional-dependencies]
+# COLAB RULE for every extra: floors, never ceilings, and never a torch or +cuXX
+# pin. Colab (py3.12, torch 2.10, torchvision 0.25, numpy 2.x, huggingface_hub
+# 1.x) already satisfies these, so pip reinstalls nothing binary and NO runtime
+# restart is needed. A `<2` numpy cap or an exact torchvision pin would force a
+# binary downgrade + restart.
+experiment = [
+    "torchvision>=0.16",   # MNIST/FashionMNIST loaders + the CIFAR fallback
+    "numpy>=1.24",         # CIFAR array path; NO upper cap (Colab is numpy 2.x)
+    "matplotlib>=3.7",     # diagnostics.plots (imported lazily)
+]
+# Fast CIFAR (uoft-cs/cifar10 parquet over HF's CDN) + publish() to the hub.
+hf = ["geolip-aleph-classification[experiment]", "datasets>=2.19", "huggingface_hub"]
+
+[project.scripts]
+aleph-classify = "geolip_aleph_classification.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

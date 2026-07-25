@@ -1,0 +1,31 @@
+# The experiment suites had NO automation while they lived inside amoe-lora
+# (that repo's CI ran a single core-invariants script). This is their first CI.
+#
+# CPU-only, downloads no datasets: every test builds tiny fabricated beds. The
+# real accuracy/bpb sweeps run on Phil's GPU, never here.
+name: smoke
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CPU torch (no CUDA wheels in CI)
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install the package against amoe-lora@main
+        # proves the decoupling: the bed installs against the SETTLED core,
+        # not against an experimental branch.
+        run: pip install -e ".[experiment]"
+
+      - name: Smoke suites (shapes/parse only — never a training run)
+        run: pytest tests/ -q

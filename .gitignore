@@ -1,0 +1,30 @@
+# Adapter weights and checkpoints NEVER live in the code repo — they ship on the
+# hub (AbstractPhil/geolip-aleph-classification).
+*.pt
+*.safetensors
+
+# ANCHORED patterns, on purpose. A bare `data/` once matched
+# src/aleph_mnist/data/ and silently dropped the dataloader subpackage from the
+# built wheel — the installed package then imported an EMPTY namespace. Caught
+# only by installing from the pushed branch. Leading slash = repo root only.
+/data/
+/results/
+/runs/
+experiments/results/
+experiments/**/data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Env / tooling
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
